@@ -125,11 +125,20 @@ aside.open{visibility:visible;box-shadow:0 0 0 100vmax #0008}
  if(!window.firebase){fail('تعذر تحميل Firebase. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.');return;}
  try { if(!firebase.apps.length) firebase.initializeApp(config); } catch(e){fail('تعذر تهيئة خدمة الحسابات: '+e.message);return;}
  const auth=firebase.auth(); let confirmation=null, verifier=null;
+ // Keep the signed-in session across page reloads.
+ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>{ console.error('Auth persistence:',e); });
  const error=e=>{const m={'auth/invalid-email':'البريد الإلكتروني غير صحيح.','auth/user-not-found':'لا يوجد حساب بهذا البريد.','auth/wrong-password':'كلمة المرور غير صحيحة.','auth/invalid-credential':'بيانات الدخول غير صحيحة.','auth/email-already-in-use':'هذا البريد مسجل من قبل.','auth/weak-password':'كلمة المرور يجب أن تكون 6 أحرف على الأقل.','auth/popup-closed-by-user':'أُغلقت نافذة Google قبل إكمال الدخول.','auth/unauthorized-domain':'هذا النطاق غير مضاف إلى النطاقات المسموح بها في Firebase.','auth/operation-not-allowed':'طريقة تسجيل الدخول غير مفعّلة في Firebase.','auth/invalid-phone-number':'اكتب رقم الهاتف مع مفتاح الدولة مثل +222.','auth/too-many-requests':'محاولات كثيرة. حاول لاحقاً.','auth/captcha-check-failed':'تعذر التحقق الأمني. أعد تحميل الصفحة وحاول مجدداً.','auth/invalid-verification-code':'رمز التحقق غير صحيح.','auth/code-expired':'انتهت صلاحية الرمز. أرسل رمزاً جديداً.'};fail(m[e.code]||('تعذر إكمال العملية: '+(e.message||e.code||'خطأ غير معروف')))};
  const busy=(button,on)=>{if(button){button.disabled=on;button.dataset.old|| (button.dataset.old=button.textContent);button.textContent=on?'يرجى الانتظار…':button.dataset.old}};
- auth.onAuthStateChanged(user=>{el('authGate').hidden=!!user;el('accountBtn').hidden=!user;if(user)el('accountBtn').textContent='خروج · '+(user.displayName||user.email||user.phoneNumber||'حسابي')});
+ auth.onAuthStateChanged(user=>{
+   el('authGate').hidden=!!user;
+   el('accountBtn').hidden=!user;
+   if(user){
+     el('home').hidden=false; el('chat').hidden=true; el('voice').hidden=true; el('set').hidden=true;
+     el('accountBtn').textContent='خروج · '+(user.displayName||user.email||user.phoneNumber||'حسابي');
+   }
+ }, error);
  auth.getRedirectResult().catch(error);
- const run=async(id,fn)=>{const b=el(id);busy(b,true);msg('جارٍ تنفيذ الطلب…');try{await fn();}catch(e){error(e)}finally{busy(b,false)}};
+ const run=async(id,fn)=>{const b=el(id);busy(b,true);msg('جارٍ تنفيذ الطلب…');try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await fn();}catch(e){error(e)}finally{busy(b,false)}};
  el('authPrimary').addEventListener('click',()=>run('authPrimary',()=>auth.signInWithEmailAndPassword(el('authEmail').value.trim(),el('authPassword').value)));
  el('authCreate').addEventListener('click',()=>run('authCreate',()=>auth.createUserWithEmailAndPassword(el('authEmail').value.trim(),el('authPassword').value)));
  el('authGoogle').addEventListener('click',()=>run('authGoogle',()=>auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())));
