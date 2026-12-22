@@ -6,13 +6,13 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 
-// Groq API settings
+// Groq configuration
 const API_KEY = process.env.AI_API_KEY;
 const BASE_URL = (
   process.env.AI_BASE_URL || "https://api.groq.com/openai/v1"
 ).replace(/\/+$/, "");
 
-const MODEL = process.env.AI_MODEL || "llama-3.3-70b-versatile";
+const MODEL = process.env.AI_MODEL || "openai/gpt-oss-20b";
 
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -25,12 +25,7 @@ const mime = {
   ".txt": "text/plain; charset=utf-8"
 };
 
-function send(
-  res,
-  status,
-  data,
-  type = "application/json; charset=utf-8"
-) {
+function send(res, status, data, type = "application/json; charset=utf-8") {
   res.writeHead(status, {
     "Content-Type": type,
     "Cache-Control": "no-store",
@@ -64,7 +59,7 @@ const server = http.createServer(async (req, res) => {
     `http://${req.headers.host || "localhost"}`
   );
 
-  // Health check
+  // Server health check
   if (req.method === "GET" && url.pathname === "/api/health") {
     return send(res, 200, {
       ok: true,
@@ -74,11 +69,11 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  // AI chat
+  // AI chat endpoint
   if (req.method === "POST" && url.pathname === "/api/chat") {
     if (!API_KEY) {
       return send(res, 503, {
-        error: "الخادم غير مجهز بعد. أضف AI_API_KEY في إعدادات البيئة."
+        error: "الخادم غير مجهز. أضف AI_API_KEY في Render."
       });
     }
 
@@ -109,7 +104,8 @@ const server = http.createServer(async (req, res) => {
           body: JSON.stringify({
             model: MODEL,
             messages,
-            temperature: 0.7
+            temperature: 0.7,
+            max_tokens: 2048
           })
         }
       );
@@ -117,14 +113,15 @@ const server = http.createServer(async (req, res) => {
       const data = await upstream.json().catch(() => ({}));
 
       if (!upstream.ok) {
-        const msg =
+        const message =
           data?.error?.message ||
-          `Groq returned status ${upstream.status}`;
+          data?.message ||
+          `Groq API error: ${upstream.status}`;
 
-        console.error("Groq API error:", upstream.status, msg);
+        console.error("Groq error:", upstream.status, message);
 
         return send(res, 502, {
-          error: msg
+          error: message
         });
       }
 
@@ -132,7 +129,7 @@ const server = http.createServer(async (req, res) => {
 
       if (typeof reply !== "string" || !reply.trim()) {
         return send(res, 502, {
-          error: "النموذج لم يرجع إجابة نصية"
+          error: "لم يرجع النموذج إجابة نصية."
         });
       }
 
@@ -140,18 +137,24 @@ const server = http.createServer(async (req, res) => {
         reply: reply.trim()
       });
 
-    } catch (err) {
-      console.error("Chat server error:", err);
+    } catch (error) {
+      console.error("Server error:", error);
 
       return send(res, 500, {
-        error: err.message || "Server error"
+        error: error.message || "Server error"
       });
     }
   }
 
-  // Serve application files
+  // Application files
   if (req.method === "GET") {
-    let pathname = decodeURIComponent(url.pathname);
+    let pathname;
+
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      return send(res, 400, "Bad request", "text/plain");
+    }
 
     if (pathname === "/") {
       pathname = "/index.html";
@@ -167,15 +170,14 @@ const server = http.createServer(async (req, res) => {
     }
 
     try {
-      const data = await fs.promises.readFile(target);
+      const file = await fs.promises.readFile(target);
 
       return send(
         res,
         200,
-        data,
+        file,
         mime[path.extname(target)] || "application/octet-stream"
       );
-
     } catch {
       return send(res, 404, "Not found", "text/plain");
     }
