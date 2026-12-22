@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أشحالك AI – مساعد بالحسانية</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d1a2e">
+<link rel="apple-touch-icon" href="/icon-192.png">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{--bg:#0d1a2e;--top:#0e4256;--card:#1a2a42;--ink:#eef6ff;--mute:#9bb0c8;--acc:#2f6bff;--line:#33475f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#f1f6fc;--top:#cfe6f5;--card:#fff;--ink:#10213a;--mute:#566a84;--line:#cbd9e8;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--top),var(--bg) 45%) var(--bg);color:var(--ink);font:17px/1.8 "Readex Pro",Tahoma,sans-serif;display:flex;flex-direction:column;max-width:520px;margin:auto;padding:12px;gap:10px}
+button,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px 16px}
+button{cursor:pointer}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.orb{width:150px;height:150px;flex-shrink:0;border-radius:50%;margin:8% auto 12px;background:radial-gradient(circle at 75% 24%,#fff,#8b8cff 24%,transparent 48%),radial-gradient(circle at 28% 28%,#1784ff,#72e2ff 75%);box-shadow:0 0 0 20px #1784ff1f,0 0 70px #1784ff99}
+.live .orb{animation:p 1.2s ease-in-out infinite alternate}
+@keyframes p{to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.live .orb{animation:none}}
+h1{text-align:center;font-size:1.5rem;margin:0}
+#home p{text-align:center;color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:20px;max-width:88%}
+.user{background:var(--acc);color:#fff;align-self:flex-start}
+.assistant{background:var(--card);border:1px solid var(--line);align-self:flex-end}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+#rules{border-radius:18px}
+#bar{display:flex;gap:8px;align-items:center}
+#q{flex:1;resize:none;min-width:0}
+#send,#mic.on{background:var(--acc);color:#fff}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{border-color:transparent;background:none;color:var(--mute)}
+nav button[aria-current=page]{background:var(--card);color:var(--ink);border-color:var(--line)}
+body{font-size:16px;max-width:none;height:100dvh;padding:10px max(12px,calc((100% - 760px)/2))}
+header{display:flex;align-items:center;gap:10px}header b{flex:1;font-size:1.1rem}.logo{width:34px;height:34px}
+#net{font-size:.75rem;color:var(--mute)}#net::before{content:"● ";color:#3ddc97}#net.off::before{color:#ff6b6b}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #72e2ff;outline-offset:2px}button:disabled{opacity:.5}
+main{gap:16px;padding-block:6px}.m{line-height:2;padding:10px 16px;max-width:85%;flex-shrink:0}
+.assistant{max-width:100%;align-self:stretch}.streaming::after{content:"▍";color:#72e2ff}.error{border-color:#ff6b6b}.error button{display:block;margin-top:8px}
+#bar{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px}
+#bar textarea{background:none;border:0;max-height:130px;padding:8px 4px}
+.ic{width:44px;height:44px;flex-shrink:0;border-radius:50%;padding:0;display:grid;place-items:center}
+nav{grid-template-columns:repeat(4,1fr)}nav button{font-size:.8rem;padding:6px}nav button[aria-current=page]{background:var(--acc);color:#fff}
+aside{position:fixed;z-index:5;inset-block:0;right:0;width:280px;max-width:85%;background:var(--bg);border-left:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;visibility:hidden}
+aside.open{visibility:visible;box-shadow:0 0 0 100vmax #0008}
+#search{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px 14px}
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}#list button{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;border-radius:14px}#list button[aria-current]{border-color:var(--acc)}
+#voice{align-items:center;text-align:center}#wave{display:flex;gap:4px;height:70px;align-items:center;flex-shrink:0}#wave i{width:5px;height:10px;border-radius:5px;background:#72e2ff}
+.live #wave i{animation:w .5s ease-in-out infinite alternate}@keyframes w{to{height:64px}}@media (prefers-reduced-motion:reduce){.live #wave i{animation:none;height:36px}}
+@media (min-width:900px){body{padding-right:calc(280px + max(20px,(100% - 1060px)/2));padding-left:max(20px,(100% - 1060px)/2)}aside{visibility:visible}aside.open{box-shadow:none}nav,#menu,#x{display:none}}
+#thumb{object-fit:cover;border-radius:10px}#fname{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.think .orb{animation:p 2.4s ease-in-out infinite alternate}@media (prefers-reduced-motion:reduce){.think .orb{animation:none}}
+#voice{gap:10px;padding-top:18px}#voice .orb{width:clamp(96px,18vh,140px);height:clamp(96px,18vh,140px);margin:8px auto 14px;box-shadow:0 0 0 12px #1784ff1f,0 0 48px #1784ff88}
+#vstat{margin:0;font-weight:600}#voice #wave{height:40px;gap:3px}#voice #wave i{width:4px;height:6px;animation:none}#voice.sound #wave i,#voice.speaking #wave i{animation:w .5s ease-in-out infinite alternate}@keyframes w{to{height:36px}}
+#talk{flex:1;min-height:60px;width:100%;overflow-y:auto;text-align:right}#talk p{margin:0 0 8px;padding:8px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}#talk p:empty{display:none}#said{margin-inline-end:15%!important;border-color:var(--acc)!important}
+#ctl{display:grid;grid-template-columns:1fr 1fr auto 1fr;gap:6px;width:100%;align-items:center}#ctl button{font-size:.75rem;padding:8px 4px}#ctl #vmic{width:68px;height:68px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}#ctl #vmic.on{box-shadow:0 0 0 7px #1784ff55}
+
+#authGate{position:fixed;z-index:20;inset:0;background:linear-gradient(var(--top),var(--bg) 45%);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+#authCard{width:min(100%,440px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px}
+#authCard h1{margin:0 0 4px}#authCard p{color:var(--mute);text-align:center;margin:0}
+#authCard input{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:inherit;direction:ltr;text-align:left}
+#authCard button{border-radius:14px;padding:11px}#authPrimary{background:var(--acc);color:white;border-color:transparent}
+#authMsg{min-height:1.5em;color:var(--mute);font-size:.85rem;text-align:center}#authGate[hidden]{display:none!important}
+#accountBtn{font-size:.75rem;padding:6px 10px}
+</style>
+</head>
+<body>
+<section id="authGate">
+ <div id="authCard">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" style="width:48px;height:48px;align-self:center"><rect width="32" height="32" rx="10" fill="#2f6bff"/><path d="M5 23 16 8l11 15M12 23v-3m4 3v-7m4 7v-3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>مرحباً بك في أشحالك AI</h1><p>سجّل دخولك لتبدأ الهدرة بالحسانية.</p>
+  <input id="authEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
+  <input id="authPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+  <button id="authPrimary">دخول بالبريد الإلكتروني</button>
+  <button id="authCreate">إنشاء حساب بالبريد</button>
+  <button id="authGoogle">المتابعة باستخدام Google</button>
+  <div style="height:1px;background:var(--line);margin:3px 0"></div>
+  <input id="authPhone" type="tel" autocomplete="tel" placeholder="رقم الهاتف مع مفتاح الدولة مثال +222…">
+  <button id="authSendCode">إرسال رمز SMS</button>
+  <input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="رمز التحقق" hidden>
+  <button id="authVerify" hidden>تأكيد رمز الهاتف</button>
+  <div id="recaptcha-container"></div>
+  <div id="authMsg" role="status"></div>
+ </div>
+</section>
+<aside id="side"><button id="x">سكّر ✕</button><button id="new">＋ هدرة جديدة</button><input id="search" type="search" placeholder="دوّر في الهدرات" aria-label="بحث"><div id="list"></div><button id="voiceGo">🎙️ هدرة بالصوت</button><button id="setGo">⚙️ الإعدادات</button></aside>
+<header><button id="menu" class="ic" aria-label="القائمة">☰</button><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2f6bff"/><path d="M5 23 16 8l11 15M12 23v-3m4 3v-7m4 7v-3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>أشحالك AI</b><span id="net" role="status"></span><button id="accountBtn" hidden>خروج</button></header>
+<main id="home"><div class="orb"></div><h1>أشحالك؟</h1><p id="hint">گول لي شنهو تدور.</p><div class="grid" id="chips"></div></main>
+<main id="chat" aria-live="polite" hidden></main>
+<main id="voice" hidden style="align-items:center;text-align:center;justify-content:center;gap:18px">
+  <div class="orb" style="margin:12px auto;width:112px;height:112px"></div>
+  <h1>الهدرة بالصوت</h1>
+  <p style="color:var(--mute);max-width:34rem">قريباً إن شاء الله</p>
+  <p style="color:var(--mute);max-width:34rem">نعمل على تجهيز محادثة صوتية تفهم الحسانية وتجاوبك بصوت طبيعي. حالياً تگدر تكتب لأشحالك في صفحة الهدرة.</p>
+  <button id="backChat">ارجع للهدرة المكتوبة</button>
+</main>
+<main id="set" hidden>
+<h1>الإعدادات</h1>
+<label class="row">الوضع الليلي<input type="checkbox" id="dark"></label>
+<label class="row">الخط كبير<input type="checkbox" id="big"></label>
+<label for="rules">علّمني كلامكم</label>
+<textarea id="rules" rows="4" placeholder="اكتب الكلمة ومعناها، مثال: لاهي = سوف"></textarea>
+<button id="test">🔊 جرّب الصوت</button>
+<button id="clear">امسح الهدرة</button>
+</main>
+<div id="chip" class="row" hidden><img id="thumb" alt="" width="44" height="44" hidden><span id="fname"></span><button id="drop" aria-label="احذف المرفق">✕</button></div>
+<div id="bar"><button id="attach" class="ic" aria-label="إرفاق"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.500 8.5a2 2 0 01-3-3L14 7"/></svg></button><input id="file" type="file" accept="image/*,application/pdf,.pdf,text/*,.txt,.md,.csv" hidden><textarea id="q" rows="1" placeholder="اكتب هون…" aria-label="طلبك"></textarea><button id="mic" class="ic" aria-label="تكلّم"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><button id="send" class="ic" aria-label="رسّل">➤</button></div>
+<nav><button data-v="home">الرئيسية</button><button data-v="chat">الهدرة</button><button data-v="voice">الصوت</button><button data-v="set">الإعدادات</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<div id="recaptcha-container"></div>
+<script>
+(() => {
+ const el=id=>document.getElementById(id);
+ const msg=t=>{if(el('authMsg')) el('authMsg').textContent=t};
+ const fail=t=>msg(t);
+ const config={apiKey:"AIzaSyCkBK_MEMARpsq-K17LwZgbs5chJkLjy0g",authDomain:"esh7alak-ai.firebaseapp.com",projectId:"esh7alak-ai",storageBucket:"esh7alak-ai.firebasestorage.app",messagingSenderId:"801522933694",appId:"1:801522933694:web:908005d99a97dce69963ef",measurementId:"G-MYT79LRMLB"};
+ if(!window.firebase){fail('تعذر تحميل Firebase. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.');return;}
+ try { if(!firebase.apps.length) firebase.initializeApp(config); } catch(e){fail('تعذر تهيئة خدمة الحسابات: '+e.message);return;}
+ const auth=firebase.auth(); let confirmation=null, verifier=null;
+ const error=e=>{const m={'auth/invalid-email':'البريد الإلكتروني غير صحيح.','auth/user-not-found':'لا يوجد حساب بهذا البريد.','auth/wrong-password':'كلمة المرور غير صحيحة.','auth/invalid-credential':'بيانات الدخول غير صحيحة.','auth/email-already-in-use':'هذا البريد مسجل من قبل.','auth/weak-password':'كلمة المرور يجب أن تكون 6 أحرف على الأقل.','auth/popup-closed-by-user':'أُغلقت نافذة Google قبل إكمال الدخول.','auth/unauthorized-domain':'هذا النطاق غير مضاف إلى النطاقات المسموح بها في Firebase.','auth/operation-not-allowed':'طريقة تسجيل الدخول غير مفعّلة في Firebase.','auth/invalid-phone-number':'اكتب رقم الهاتف مع مفتاح الدولة مثل +222.','auth/too-many-requests':'محاولات كثيرة. حاول لاحقاً.','auth/captcha-check-failed':'تعذر التحقق الأمني. أعد تحميل الصفحة وحاول مجدداً.','auth/invalid-verification-code':'رمز التحقق غير صحيح.','auth/code-expired':'انتهت صلاحية الرمز. أرسل رمزاً جديداً.'};fail(m[e.code]||('تعذر إكمال العملية: '+(e.message||e.code||'خطأ غير معروف')))};
+ const busy=(button,on)=>{if(button){button.disabled=on;button.dataset.old|| (button.dataset.old=button.textContent);button.textContent=on?'يرجى الانتظار…':button.dataset.old}};
+ auth.onAuthStateChanged(user=>{el('authGate').hidden=!!user;el('accountBtn').hidden=!user;if(user)el('accountBtn').textContent='خروج · '+(user.displayName||user.email||user.phoneNumber||'حسابي')});
+ auth.getRedirectResult().catch(error);
+ const run=async(id,fn)=>{const b=el(id);busy(b,true);msg('جارٍ تنفيذ الطلب…');try{await fn();}catch(e){error(e)}finally{busy(b,false)}};
+ el('authPrimary').addEventListener('click',()=>run('authPrimary',()=>auth.signInWithEmailAndPassword(el('authEmail').value.trim(),el('authPassword').value)));
+ el('authCreate').addEventListener('click',()=>run('authCreate',()=>auth.createUserWithEmailAndPassword(el('authEmail').value.trim(),el('authPassword').value)));
+ el('authGoogle').addEventListener('click',()=>run('authGoogle',()=>auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())));
+ el('authSendCode').addEventListener('click',()=>run('authSendCode',async()=>{const phone=el('authPhone').value.trim();if(!verifier){verifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'},auth);await verifier.render()}confirmation=await auth.signInWithPhoneNumber(phone,verifier);el('authCode').hidden=false;el('authVerify').hidden=false;msg('أرسلنا رمز التحقق إلى هاتفك.')}));
+ el('authVerify').addEventListener('click',()=>run('authVerify',async()=>{if(!confirmation)throw new Error('اطلب رمز SMS أولاً.');await confirmation.confirm(el('authCode').value.trim())}));
+ el('accountBtn').addEventListener('click',async()=>{if(confirm('هل تريد تسجيل الخروج؟'))try{await auth.signOut()}catch(e){error(e)}});
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let hist=[],ctl=null;
+let convs=[],cur=null,pics=[],doc="",att="";
+try{convs=JSON.parse(load("convs"))||[];if(!load("convs")){const o=JSON.parse(load("chat"))||[];if(o.length)convs=[{id:1,t:o[0].content.slice(0,40),m:o}]}}catch(e){}
+const store=()=>save("convs",JSON.stringify(convs));
+function show(v){["home","chat","voice","set"].forEach(id=>$(id).hidden=id!==v);if(v==="set"||v==="voice")$("chip").hidden=true;else if($("fname").textContent&&typeof att!=="undefined"&&att)$("chip").hidden=false;$("bar").hidden=v==="set"||v==="voice";$("side").classList.remove("open");document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function list(){const f=$("search").value.trim();$("list").textContent="";convs.filter(c=>c.t.includes(f)||c.m.some(m=>m.content.includes(f))).forEach(c=>{const b=document.createElement("button");b.textContent=c.t;if(c===cur)b.setAttribute("aria-current","true");b.onclick=()=>open(c);$("list").append(b)});if(!$("list").children.length)$("list").textContent=f?"ما لگينا شي":"ما فيه هدرات بعد"}
+function open(c){if(ctl)ctl.abort();cur=c;hist=c?c.m:[];$("chat").textContent="";hist.forEach(m=>add(m.role,m.content));list();show(c?"chat":"home")}
+function add(role,text){const d=document.createElement("div");d.className="m "+role;d.textContent=text;$("chat").append(d);$("chat").scrollTop=1e9;return d}
+[["ترجم لي","ترجم لي للفرنسية: "],["فسّر لي","فسّر لي هاذ الكلام: "],["اكتب رسالة","اكتب لي رسالة على: "],["الصحة","عندي سؤال على الصحة: "]].forEach(([n,t])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{$("q").value=t;$("q").focus()};$("chips").append(b)});
+$("rules").value=load("rules")||"";$("rules").oninput=()=>save("rules",$("rules").value);
+$("dark").checked=load("theme")!=="light";$("big").checked=load("big")==="1";
+function look(){document.documentElement.dataset.theme=$("dark").checked?"dark":"light";document.body.style.fontSize=$("big").checked?"21px":"";save("theme",document.documentElement.dataset.theme);save("big",$("big").checked?"1":"0")}
+$("dark").onchange=$("big").onchange=look;look();
+$("clear").onclick=()=>{convs=convs.filter(c=>c!==cur);store();open(null)};
+$("new").onclick=()=>open(null);$("search").oninput=list;
+$("menu").onclick=()=>$("side").classList.add("open");$("x").onclick=()=>$("side").classList.remove("open");
+$("setGo").onclick=()=>show("set");$("voiceGo").onclick=()=>show("voice");
+async function send(){
+ if(ctl){ctl.abort();return}
+ let text=$("q").value.trim();if(reading){note("اصبر، نقرو الملف");return}
+ if(!text&&!att)return;
+ text=text||"شوف هاذ الملف";
+ show("chat");
+ $("q").value="";$("q").style.height="";
+ const shown=text+(att?"\n📎 "+att:""),full=shown+(doc?"\n"+doc:"");
+ const conv=cur||{id:Date.now(),t:text.slice(0,40),m:[]};if(!cur){cur=conv;hist=conv.m;convs.unshift(conv);$("chat").textContent=""}
+ const h0=conv.m;h0.push({role:"user",content:full});const mine=add("user",shown);
+ const out=add("assistant","نتخمم…");out.classList.add("streaming");ctl=new AbortController();$("send").textContent="■";
+ const sys="أنت «أشحالك»، مساعد لأهل موريتانيا. أجب باللهجة الحسانية بالحروف العربية وبأسلوب واضح وطبيعي، ولا تدّع معرفة كلمة حسّانية إن لم تعرفها. لا تخلطها بالدارجة المغربية أو الجزائرية. إذا طلب المستخدم الترجمة أو الكتابة بلغة أخرى فاكتب باللغة المطلوبة. مفردات للاستئناس: شنهو=ماذا، اشحالك=كيف حالك، لاهي=سوف، ذرك=الآن، ياسر=كثير، اشوي=قليل، زين=جيد، شين=سيئ، علاش=لماذا، وين=أين، گول=قل. في الصحة والمال والقانون وضّح حدودك ومتى يلزم المختص."+($("rules").value?"\nكلمات علّمها المستخدم: "+$("rules").value:"");
+ const messages=[{role:"system",content:sys},...h0.slice(-14).map(m=>({role:m.role,content:m.content}))];
+ try{
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages}),signal:ctl.signal});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(data.error||"تعذر الاتصال بالخادم"),{server:true});
+  const answer=(data.reply||"").trim();if(!answer)throw new Error("وصل رد فارغ من النموذج");
+  out.textContent=answer;h0.push({role:"assistant",content:answer});drop();store();list();ctl=null;out.classList.remove("streaming");$("send").textContent="➤";return answer
+ }catch(e){
+  if(e.name==="AbortError"){out.remove();h0.pop();ctl=null;$("send").textContent="➤";return}
+  h0.pop();if(!h0.length){convs=convs.filter(c=>c!==conv);if(cur===conv){cur=null;hist=[]}}
+  $("q").value=text;out.classList.add("error");
+  out.textContent=e.server?"تعذر الوصول إلى خدمة الذكاء الاصطناعي: "+e.message:"ما گدرنا نوصل للخادم. تأكد من تشغيل الخادم والإنترنت.";
+  const b=document.createElement("button");b.textContent="عاود المحاولة";b.onclick=()=>{if(ctl||cur!==conv&&cur)return;mine.remove();out.remove();$("q").value=text;send()};out.append(b)
+ }
+ out.classList.remove("streaming");ctl=null;$("send").textContent="➤"
+}
+$("send").onclick=send;
+for(let i=0;i<24;i++){const b=document.createElement("i");b.style.animationDelay=(i%7)*.09+"s";$("wave").append(b)}
+const note=t=>{$("vstat").textContent=t;$("hint").textContent=t;$("q").placeholder=t};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,voice=false,reading=false;
+function listen(){
+ if(!SR){note("الإملاء الصوتي غير مدعوم في هذا المتصفح. اكتب سؤالك، أو افتح الموقع في Chrome.");return}
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang="ar-SA";rec.interimResults=true;rec.continuous=false;
+ note("نطلب إذن الميكروفون…");
+ rec.onstart=()=>{$("mic").classList.add("on");note("يستمع إليك…")}
+ rec.onresult=e=>{$("q").value=Array.from(e.results).map(x=>x[0].transcript).join(" ");$("q").dispatchEvent(new Event("input"))}
+ rec.onerror=e=>{note(e.error==="not-allowed"?"اسمح للمتصفح باستخدام الميكروفون.":"تعذر التعرف على الكلام. اكتب سؤالك أو حاول في Chrome.");$("mic").classList.remove("on")}
+ rec.onend=()=>{$("mic").classList.remove("on");rec=null;if($("q").value.trim())note("راجع الكلام ثم اضغط رسّل")}
+ try{rec.start()}catch(e){rec=null;note("تعذر تشغيل الميكروفون.")}
+}
+function enter(){voice=false;show("voice")}
+$("mic").onclick=listen;
+$("backChat").onclick=()=>show("chat");
+$("voiceGo").onclick=enter;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="voice")enter();else show(b.dataset.v)});
+
+let url="";
+function drop(){att=doc="";pics=[];URL.revokeObjectURL(url);url="";$("chip").hidden=$("thumb").hidden=true}
+$("drop").onclick=drop;
+$("attach").onclick=()=>$("file").click();
+async function canSee(){return false}
+async function readPdf(f){
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t="";
+ for(let n=1;n<=pdf.numPages&&t.length<6000;n++)t+=(await(await pdf.getPage(n)).getTextContent()).items.map(i=>i.str).join(" ")+"\n";
+ if(t.trim())return{doc:t.slice(0,6000),pics:[]};
+ if(!await canSee())throw 0;const out=[];
+ for(let n=1;n<=Math.min(pdf.numPages,2);n++){const p=await pdf.getPage(n),vp=p.getViewport({scale:1.4}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.8)))}
+ return{doc:"",pics:out}}
+$("file").onchange=async()=>{const f=$("file").files[0];$("file").value="";if(!f)return;drop();reading=true;
+ $("chip").hidden=false;$("fname").textContent="نقرو الملف…";
+ try{if(f.type.startsWith("image/")){throw new Error("image upload requires a vision-enabled model configuration")}
+  else if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){({doc,pics}=await readPdf(f))}
+  else if(f.type.startsWith("text/")||/\.(txt|md|csv)$/i.test(f.name))doc=(await f.text()).slice(0,6000);
+  else throw 0;
+  att=f.name;$("fname").textContent=f.name}
+ catch(e){drop();note("ما گدّينا نقرو الملف")}
+ reading=false};
+$("q").oninput=()=>{$("q").style.height="auto";$("q").style.height=$("q").scrollHeight+"px"};
+$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();if(!ctl)send()}};
+const net=()=>{$("net").textContent=navigator.onLine?"متصل":"ما فيه اتصال";$("net").classList.toggle("off",!navigator.onLine)};
+addEventListener("online",net);addEventListener("offline",net);net();
+list();show("home");
+$("hint").textContent="مساعدك بالحسانية، اكتب سؤالك وابدأ الهدرة.";
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
+
+</script>
+</body>
+</html>
