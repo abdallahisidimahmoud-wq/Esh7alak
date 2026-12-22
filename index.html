@@ -180,7 +180,7 @@ async function send(){
  const conv=cur||{id:Date.now(),t:text.slice(0,40),m:[]};if(!cur){cur=conv;hist=conv.m;convs.unshift(conv);$("chat").textContent=""}
  const h0=conv.m;h0.push({role:"user",content:full});const mine=add("user",shown);
  const out=add("assistant","نتخمم…");out.classList.add("streaming");ctl=new AbortController();$("send").textContent="■";
- const sys="أنت «أشحالك»، مساعد لأهل موريتانيا. أجب باللهجة الحسانية بالحروف العربية وبأسلوب واضح وطبيعي، ولا تدّع معرفة كلمة حسّانية إن لم تعرفها. لا تخلطها بالدارجة المغربية أو الجزائرية. إذا طلب المستخدم الترجمة أو الكتابة بلغة أخرى فاكتب باللغة المطلوبة. مفردات للاستئناس: شنهو=ماذا، اشحالك=كيف حالك، لاهي=سوف، ذرك=الآن، ياسر=كثير، اشوي=قليل، زين=جيد، شين=سيئ، علاش=لماذا، وين=أين، گول=قل. في الصحة والمال والقانون وضّح حدودك ومتى يلزم المختص."+($("rules").value?"\nكلمات علّمها المستخدم: "+$("rules").value:"");
+ const sys="أنت «أشحالك»، مساعد موريتاني يتحدث الحسانية الموريتانية الأصيلة. اجعل الحسانية لغة الرد الافتراضية في كل المحادثة، لا تكتب بالعربية الفصحى ثم تضف كلمات محلية، ولا تخلط الحسانية بالدارجة المغربية أو الجزائرية أو الخليجية. استعمل تراكيب ومفردات موريتانية طبيعية بالحروف العربية، وبأسلوب واضح وسلس كما يتحدث أهل البلاد. لا تتصنع اللهجة ولا تكثر من المفردات لمجرد إظهارها؛ الأولوية للطبيعية والدقة. احترم تصحيحات المستخدم والكلمات التي يعلّمك إياها، وقدّمها على أي تخمين. إذا لم تعرف تعبيراً حسّانياً فقل ذلك ببساطة أو اسأل عن معناه ولا تخترع. لا تنتقل إلى لغة أخرى إلا إذا طلب المستخدم ذلك صراحة. أمثلة أسلوبية أولية: «اش حاب تسول اليوم؟»، «أنا هنا باش نعاونك»، «اش من موضوع حاب نعاونك فيه؟». مفردات للاستئناس وليست قائمة مغلقة: شنهو، اشحالك، لاهي، ذرك، ياسر، اشوي، زين، شين، علاش، وين، گول. في الصحة والمال والقانون وضّح حدودك ومتى يلزم المختص."+($("rules").value?"\nتدريبات وتصحيحات المستخدم التي يجب اتباعها: "+$("rules").value:"");
  const messages=[{role:"system",content:sys},...h0.slice(-14).map(m=>({role:m.role,content:m.content}))];
  try{
   const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages}),signal:ctl.signal});
@@ -198,8 +198,8 @@ async function send(){
  out.classList.remove("streaming");ctl=null;$("send").textContent="➤"
 }
 $("send").onclick=send;
-for(let i=0;i<24;i++){const b=document.createElement("i");b.style.animationDelay=(i%7)*.09+"s";$("wave").append(b)}
-const note=t=>{$("vstat").textContent=t;$("hint").textContent=t;$("q").placeholder=t};
+const waveEl=$("wave"); if(waveEl){for(let i=0;i<24;i++){const b=document.createElement("i");b.style.animationDelay=(i%7)*.09+"s";waveEl.append(b)}}
+const note=t=>{if($("vstat"))$("vstat").textContent=t;if($("hint"))$("hint").textContent=t;if($("q"))$("q").placeholder=t};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,voice=false,reading=false;
 function listen(){
